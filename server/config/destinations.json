@@ -1,0 +1,171 @@
+[
+  {
+    "slug": "goa",
+    "name": "Goa",
+    "region": "Beaches",
+    "description": "Konkan beaches, Portuguese-era heritage and Goan cuisine.",
+    "bestTime": "November to February",
+    "attractions": [
+      "Basilica of Bom Jesus",
+      "Fort Aguada",
+      "Palolem Beach"
+    ],
+    "nearby": [
+      "Divar Island",
+      "Dudhsagar Falls"
+    ],
+    "dailyEstimate": 2500
+  },
+  {
+    "slug": "manali",
+    "name": "Manali",
+    "region": "Mountains",
+    "description": "Himalayan town on the Beas River in Himachal Pradesh.",
+    "bestTime": "March to June",
+    "attractions": [
+      "Hadimba Temple",
+      "Old Manali",
+      "Solang Valley"
+    ],
+    "nearby": [
+      "Naggar",
+      "Kullu"
+    ],
+    "dailyEstimate": 2400
+  },
+  {
+    "slug": "kerala",
+    "name": "Kerala",
+    "region": "Backwaters",
+    "description": "Backwater villages, hill country and coastal cooking in southern India.",
+    "bestTime": "October to February",
+    "attractions": [
+      "Alappuzha backwaters",
+      "Fort Kochi",
+      "Munnar tea estates"
+    ],
+    "nearby": [
+      "Kumarakom",
+      "Marari Beach"
+    ],
+    "dailyEstimate": 2800
+  },
+  {
+    "slug": "varanasi",
+    "name": "Varanasi",
+    "region": "Heritage",
+    "description": "Historic city on the Ganges associated with pilgrimage, music and silk weaving.",
+    "bestTime": "October to March",
+    "attractions": [
+      "Dashashwamedh Ghat",
+      "Assi Ghat",
+      "Ramnagar Fort"
+    ],
+    "nearby": [
+      "Sarnath"
+    ],
+    "dailyEstimate": 1800
+  },
+  {
+    "slug": "hampi",
+    "name": "Hampi",
+    "region": "Heritage",
+    "description": "Vijayanagara ruins set among granite hills and the Tungabhadra River.",
+    "bestTime": "November to February",
+    "attractions": [
+      "Virupaksha Temple",
+      "Vittala Temple",
+      "Lotus Mahal"
+    ],
+    "nearby": [
+      "Anegundi",
+      "Hospet"
+    ],
+    "dailyEstimate": 1700
+  },
+  {
+    "slug": "tamil-nadu",
+    "name": "Tamil Nadu",
+    "region": "Heritage",
+    "description": "Temple cities, hill stations and a long southeastern coastline.",
+    "bestTime": "November to February",
+    "attractions": [
+      "Meenakshi Temple",
+      "Brihadisvara Temple",
+      "Shore Temple"
+    ],
+    "nearby": [
+      "Puducherry",
+      "Ooty"
+    ],
+    "dailyEstimate": 2100
+  },
+  {
+    "slug": "rajasthan",
+    "name": "Rajasthan",
+    "region": "Heritage",
+    "description": "Forts, desert landscapes and historic cities in northwestern India.",
+    "bestTime": "November to February",
+    "attractions": [
+      "Amber Fort",
+      "Mehrangarh Fort",
+      "Jaisalmer Fort"
+    ],
+    "nearby": [
+      "Pushkar",
+      "Ranthambore"
+    ],
+    "dailyEstimate": 2600
+  },
+  {
+    "slug": "kashmir",
+    "name": "Kashmir",
+    "region": "Mountains",
+    "description": "Lakes, Himalayan valleys and gardens around Srinagar.",
+    "bestTime": "April to June",
+    "attractions": [
+      "Dal Lake",
+      "Shalimar Bagh",
+      "Gulmarg"
+    ],
+    "nearby": [
+      "Pahalgam",
+      "Sonamarg"
+    ],
+    "dailyEstimate": 3200
+  },
+  {
+    "slug": "meghalaya",
+    "name": "Meghalaya",
+    "region": "Mountains",
+    "description": "Waterfalls, forest trails and living root bridges in northeastern India.",
+    "bestTime": "October to April",
+    "attractions": [
+      "Nohkalikai Falls",
+      "Ward's Lake",
+      "Double Decker Living Root Bridge"
+    ],
+    "nearby": [
+      "Dawki",
+      "Mawlynnong"
+    ],
+    "dailyEstimate": 2400
+  },
+  {
+    "slug": "andaman",
+    "name": "Andaman",
+    "region": "Beaches",
+    "description": "Bay of Bengal islands with coastal hiking, coral reefs and beaches.",
+    "bestTime": "November to April",
+    "attractions": [
+      "Radhanagar Beach",
+      "Cellular Jail",
+      "Chidiya Tapu"
+    ],
+    "nearby": [
+      "Shaheed Dweep",
+      "North Bay"
+    ],
+    "dailyEstimate": 3500
+  }
+]

@@ -170,7 +170,7 @@ img { display: block; max-width: 100%; }
 .video-caption strong { font-size: 10px; }
 .video-caption small { font-size: 9px; color: #ffffffcf; }
 .goa-paper > .quick-planner { padding: 17px; border: 1px solid #ebe7dd; box-shadow: 0 8px 25px #102a1d0b; }
-.goa-paper > .quick-planner:before { content: 'Γ£│  Plan Your Goa Trip'; display: block; margin-bottom: 9px; font: 600 19px var(--serif); }
+.goa-paper > .quick-planner:before { content: '✳  Plan Your Goa Trip'; display: block; margin-bottom: 9px; font: 600 19px var(--serif); }
 .goa-paper > .quick-planner:after { content: 'Get a personalized itinerary based on your travel style, budget and duration.'; display: block; margin-bottom: 13px; color: #687168; font-size: 10px; line-height: 1.5; }
 .goa-paper > .quick-planner .quick-fields { grid-template-columns: 1fr; gap: 7px; }
 .goa-paper > .quick-planner .quick-fields label { padding: 8px 10px; }

@@ -1,0 +1,28 @@
+.tripora-platform {
+  width: min(1080px, calc(100% - 36px));
+  margin: 0 auto;
+  padding: 48px 0 96px;
+  color: #24251b;
+  overflow-wrap: anywhere;
+}
+.tripora-platform h1 { font-size: clamp(2.4rem, 6vw, 4rem); margin: 0 0 20px; }
+.tripora-platform h2 { margin: 20px 0 8px; }
+.tripora-platform a { color: #635023; text-decoration: underline; text-underline-offset: .2em; }
+.tripora-platform button { background: #323823; color: #fff; border: 0; border-radius: 8px; padding: 11px 16px; font: inherit; cursor: pointer; }
+.tripora-platform button:disabled { opacity: .55; cursor: default; }
+.platform-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 16px; align-items: end; margin: 20px 0; }
+.platform-fields label { display: grid; gap: 6px; font-weight: 600; }
+.platform-fields .platform-check { display: flex; align-items: center; }
+.platform-fields :is(input:not([type=checkbox]), select, textarea) { width: 100%; min-width: 0; padding: 11px; border: 1px solid #a59e87; border-radius: 8px; background: #fffdf7; color: #25261d; font: inherit; }
+.platform-card { background: #fffdf6; border: 1px solid #e5dec9; border-radius: 14px; padding: 16px 20px; margin: 14px 0; }
+.platform-card h2 { margin-top: 0; }
+.platform-nav, .platform-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 20px; margin: 14px 0; }
+.platform-nav [aria-current=page] { font-weight: 700; }
+.platform-chat { white-space: pre-wrap; }
+.tripora-platform [role=alert] { color: #8c271a; }
+.platform-entry { font: inherit; }
+.platform-catalog { padding: 0; }
+.platform-tools { position: relative; }
+.platform-tools summary { cursor: pointer; white-space: nowrap; }
+.platform-tools div { position: absolute; z-index: 20; right: 0; top: 100%; display: grid; width: max-content; padding: 12px 18px; gap: 10px; border-radius: 8px; background: #fffdf6; color: #24251b; box-shadow: 0 8px 24px #26241b24; }
+.platform-tools a { color: #24251b; }

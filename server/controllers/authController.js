@@ -1,267 +1,84 @@
-﻿// const User = require("../models/User");
-// const bcrypt = require("bcryptjs");
-// const jwt = require("jsonwebtoken");
-
-// // Register User
-// const registerUser = async (req, res) => {
-//   try {
-//     const { name, email, password } = req.body;
-
-//     // Check if user already exists
-//     const existingUser = await User.findOne({ email });
-
-//     if (existingUser) {
-//       return res.status(400).json({
-//         message: "User already exists",
-//       });
-//     }
-
-//     // Hash password
-//     const hashedPassword = await bcrypt.hash(password, 10);
-
-//     // Create new user
-//     const user = await User.create({
-//       name,
-//       email,
-//       password: hashedPassword,
-//     });
-
-//     const token = jwt.sign(
-//       { id: user._id },
-//       process.env.JWT_SECRET,
-//       { expiresIn: "1d" }
-//     );
-
-//     res.status(201).json({
-//       message: "User Registered Successfully",
-//       token,
-//       user: {
-//         id: user._id,
-//         name: user.name,
-//         email: user.email,
-//       },
-//     });
-//   } catch (error) {
-//     res.status(500).json({
-//       message: error.message,
-//     });
-//   }
-// };
-
-// // Login User
-// const loginUser = async (req, res) => {
-//   try {
-//     const { email, password } = req.body;
-
-//     // Check if user exists
-//     const user = await User.findOne({ email });
-
-//     if (!user) {
-//       return res.status(400).json({
-//         message: "User not found",
-//       });
-//     }
-
-//     // Compare passwords
-//     const isMatch = await bcrypt.compare(password, user.password);
-
-//     if (!isMatch) {
-//       return res.status(400).json({
-//         message: "Invalid Password",
-//       });
-//     }
-
-//     // Generate JWT Token
-//     const token = jwt.sign(
-//       { id: user._id },
-//       process.env.JWT_SECRET,
-//       {
-//         expiresIn: "1d",
-//       }
-//     );
-
-//     res.status(200).json({
-//       message: "Login Successful",
-//       token,
-//       user: {
-//         id: user._id,
-//         name: user.name,
-//         email: user.email,
-//       },
-//     });
-//   } catch (error) {
-//     res.status(500).json({
-//       message: error.message,
-//     });
-//   }
-// };
-
-// module.exports = {
-//   registerUser,
-//   loginUser,
-// };
-
-const User = require("../models/User");
+const { createHash, randomBytes } = require("node:crypto");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
+const User = require("../models/User");
 
-// Generate JWT token
-const generateToken = (userId) => {
-  if (!process.env.JWT_SECRET) {
-    throw new Error("JWT_SECRET is not configured");
+const emailOf = value => typeof value === "string" ? value.trim().toLowerCase() : "";
+const validEmail = value => value.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+const validPassword = value => typeof value === "string" && value.length >= 8 && Buffer.byteLength(value) <= 72;
+const validName = value => typeof value === "string" && value.trim().length > 0 && value.trim().length <= 100;
+const digest = value => createHash("sha256").update(value).digest("hex");
+const profile = user => ({ id: user._id, name: user.name, email: user.email, role: user.role });
+const session = user => ({
+  user: profile(user),
+  token: jwt.sign({ id: user._id, version: user.sessionVersion ?? 0 }, process.env.JWT_SECRET, { expiresIn: "1d" }),
+});
+
+async function registerUser(req, res) {
+  const { name, password } = req.body ?? {};
+  const email = emailOf(req.body?.email);
+  if (!validName(name) || !validEmail(email) || !validPassword(password)) {
+    return res.status(400).json({ message: "Enter a name, valid email and a password of at least 8 characters and at most 72 bytes." });
   }
+  const user = await User.create({ name, email, passwordHash: await bcrypt.hash(password, 12) });
+  res.status(201).json(session(user));
+}
 
-  return jwt.sign(
-    { id: userId },
-    process.env.JWT_SECRET,
-    { expiresIn: "1d" }
-  );
-};
-
-// Register User
-const registerUser = async (req, res) => {
-  try {
-    const { name, email, password } = req.body;
-
-    // Validate input
-    if (
-      typeof name !== "string" ||
-      typeof email !== "string" ||
-      typeof password !== "string" ||
-      !name.trim() ||
-      !email.trim() ||
-      !password
-    ) {
-      return res.status(400).json({
-        message: "Name, email, and password are required",
-      });
-    }
-
-    const normalizedEmail = email.trim().toLowerCase();
-
-    // Check existing user
-    const existingUser = await User.findOne({
-      email: normalizedEmail,
-    });
-
-    if (existingUser) {
-      return res.status(409).json({
-        message: "User already exists. Please sign in.",
-      });
-    }
-
-    // Hash password and save using the existing database field
-    const passwordHash = await bcrypt.hash(password, 10);
-
-    const user = await User.create({
-      name: name.trim(),
-      email: normalizedEmail,
-      passwordHash,
-    });
-
-    const token = generateToken(user._id);
-
-    return res.status(201).json({
-      message: "User registered successfully",
-      token,
-      user: {
-        id: user._id,
-        name: user.name,
-        email: user.email,
-      },
-    });
-  } catch (error) {
-    console.error("Registration error:", error.message);
-
-    if (error.code === 11000) {
-      return res.status(409).json({
-        message: "An account with this email already exists",
-      });
-    }
-
-    return res.status(500).json({
-      message: "Registration failed. Please try again.",
-    });
+async function loginUser(req, res) {
+  const { password } = req.body ?? {};
+  const email = emailOf(req.body?.email);
+  if (!validEmail(email) || typeof password !== "string" || Buffer.byteLength(password) > 4096) {
+    return res.status(400).json({ message: "Email and password are required." });
   }
-};
-
-// Login User
-const loginUser = async (req, res) => {
-  try {
-    const { email, password } = req.body;
-
-    // Validate input
-    if (
-      typeof email !== "string" ||
-      typeof password !== "string" ||
-      !email.trim() ||
-      !password
-    ) {
-      return res.status(400).json({
-        message: "Email and password are required",
-      });
-    }
-
-    const normalizedEmail = email.trim().toLowerCase();
-
-    // Find existing user
-    const user = await User.findOne({
-      email: normalizedEmail,
-    });
-
-    if (!user) {
-      return res.status(401).json({
-        message: "Invalid email or password",
-      });
-    }
-
-    // Use passwordHash, matching the existing MongoDB records
-    if (
-      typeof user.passwordHash !== "string" ||
-      !user.passwordHash
-    ) {
-      console.error(
-        "Login failed: passwordHash is missing for user",
-        user._id.toString()
-      );
-
-      return res.status(500).json({
-        message: "This account needs a password reset.",
-      });
-    }
-
-    const isMatch = await bcrypt.compare(
-      password,
-      user.passwordHash
-    );
-
-    if (!isMatch) {
-      return res.status(401).json({
-        message: "Invalid email or password",
-      });
-    }
-
-    const token = generateToken(user._id);
-
-    return res.status(200).json({
-      message: "Login successful",
-      token,
-      user: {
-        id: user._id,
-        name: user.name,
-        email: user.email,
-      },
-    });
-  } catch (error) {
-    console.error("Login error:", error.message);
-
-    return res.status(500).json({
-      message: "Login failed. Please try again.",
-    });
+  const user = await User.findOne({ email }).select("+passwordHash +sessionVersion");
+  const hash = user?.passwordHash || "$2b$12$LQv3c1yqBWVHxkd0T9sG1O3Mh3bQ4qLp7DGdwVl4JB.OhDZA7V2X6";
+  if (!(await bcrypt.compare(password, hash)) || !user?.passwordHash) {
+    return res.status(401).json({ message: "Invalid email or password." });
   }
-};
+  res.json(session(user));
+}
 
-module.exports = {
-  registerUser,
-  loginUser,
-};
+async function forgotPassword(req, res) {
+  const email = emailOf(req.body?.email);
+  if (!validEmail(email)) return res.status(400).json({ message: "Enter a valid email address." });
+  const { RESEND_API_KEY, RESET_FROM, CLIENT_ORIGIN } = process.env;
+  if (!RESEND_API_KEY || !RESET_FROM || !CLIENT_ORIGIN) {
+    return res.status(503).json({ message: "Password reset email is unavailable." });
+  }
+  const token = randomBytes(32).toString("hex");
+  const resetHash = digest(token);
+  const user = await User.findOneAndUpdate({ email }, { resetHash, resetExpires: new Date(Date.now() + 30 * 60_000) });
+  if (user) {
+    const link = new URL("/reset-password", CLIENT_ORIGIN);
+    link.hash = token;
+    try {
+      const response = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${RESEND_API_KEY}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ from: RESET_FROM, to: [email], subject: "Reset your Tripora password", text: `Reset your Tripora password within 30 minutes: ${link}` }),
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!response.ok) throw new Error("Email delivery rejected");
+    } catch {
+      console.error("Password reset delivery failed");
+      await User.updateOne({ _id: user._id, resetHash }, { $unset: { resetHash: 1, resetExpires: 1 } });
+    }
+  }
+  res.json({ message: "If the account exists, a reset link will be sent." });
+}
+
+async function resetPassword(req, res) {
+  const { token, password } = req.body ?? {};
+  if (typeof token !== "string" || !/^[a-f0-9]{64}$/.test(token) || !validPassword(password)) {
+    return res.status(400).json({ message: "Enter a valid reset token and a password of at least 8 characters." });
+  }
+  const result = await User.updateOne({ resetHash: digest(token), resetExpires: { $gt: new Date() } }, {
+    $set: { passwordHash: await bcrypt.hash(password, 12) },
+    $inc: { sessionVersion: 1 },
+    $unset: { resetHash: 1, resetExpires: 1 },
+  });
+  if (!result.modifiedCount) return res.status(400).json({ message: "Reset link expired or already used." });
+  res.json({ message: "Password updated. Sign in to continue." });
+}
+
+module.exports = { registerUser, loginUser, forgotPassword, resetPassword, profile, validName };

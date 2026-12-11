@@ -1,67 +1,48 @@
-﻿import { createContext, useContext, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import { AuthContext } from "./auth";
 import api from "../services/api";
 
-const AuthContext = createContext(null);
-
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(() => {
-    try { return JSON.parse(localStorage.getItem("tripora_user") || "null"); }
-    catch { return null; }
-  });
-  const [token, setToken] = useState(() => localStorage.getItem("tripora_token"));
+  const [user, setUser] = useState(null);
+  const [restoring, setRestoring] = useState(() => Boolean(localStorage.getItem("tripora_token")));
 
   useEffect(() => {
-    const restore = async () => {
-      const savedToken = localStorage.getItem("tripora_token");
-      if (!savedToken) return;
-      try {
-        const response = await api.get("/auth/me");
-        setUser(response.data.user);
-        localStorage.setItem("tripora_user", JSON.stringify(response.data.user));
-      } catch {
+    const savedToken = localStorage.getItem("tripora_token");
+    if (!savedToken) return;
+    const controller = new AbortController();
+    api.get("/auth/me", { signal: controller.signal }).then(({ data }) => {
+      if (localStorage.getItem("tripora_token") === savedToken) setUser(data.user);
+    }).catch(error => {
+      if (error.response?.status === 401 && localStorage.getItem("tripora_token") === savedToken) {
         localStorage.removeItem("tripora_token");
-        localStorage.removeItem("tripora_user");
-        setToken(null);
         setUser(null);
       }
-    };
-    restore();
+    }).finally(() => {
+      if (!controller.signal.aborted) setRestoring(false);
+    });
+    return () => controller.abort();
   }, []);
 
-  const login = async (email, password) => {
-    const { data } = await api.post("/auth/login", { email, password });
+  async function authenticate(path, fields) {
+    const { data } = await api.post(path, fields);
     localStorage.setItem("tripora_token", data.token);
-    localStorage.setItem("tripora_user", JSON.stringify(data.user));
-    setToken(data.token);
+    localStorage.removeItem("tripora_user");
     setUser(data.user);
-    return data;
-  };
+    setRestoring(false);
+  }
 
-  const register = async (name, email, password) => {
-    const { data } = await api.post("/auth/register", { name, email, password });
-    localStorage.setItem("tripora_token", data.token);
-    localStorage.setItem("tripora_user", JSON.stringify(data.user));
-    setToken(data.token);
-    setUser(data.user);
-    return data;
-  };
-
-  const logout = () => {
+  async function logout() {
+    const pending = api.post("/auth/logout");
     localStorage.removeItem("tripora_token");
     localStorage.removeItem("tripora_user");
-    setToken(null);
     setUser(null);
-  };
+    setRestoring(false);
+    await pending.catch(() => {});
+  }
 
-  return (
-    <AuthContext.Provider value={{ user, token, login, register, logout }}>
-      {children}
-    </AuthContext.Provider>
-  );
-}
-
-export function useAuth() {
-  const value = useContext(AuthContext);
-  if (!value) throw new Error("useAuth must be used within AuthProvider");
-  return value;
+  return <AuthContext.Provider value={{
+    user, restoring, logout, updateUser: setUser,
+    login: (email, password) => authenticate("/auth/login", { email, password }),
+    register: (name, email, password) => authenticate("/auth/register", { name, email, password }),
+  }}>{children}</AuthContext.Provider>;
 }
